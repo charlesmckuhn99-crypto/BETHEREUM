@@ -1,0 +1,315 @@
+{
+  "summary": {
+    "passed": 17,
+    "total": 18,
+    "success_rate": 94.44444444444444
+  },
+  "results": [
+    {
+      "test": "Health Check",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "status": "healthy",
+        "service": "RepoFlow API"
+      }
+    },
+    {
+      "test": "Register lender",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiZjE0ZjI1MGEtZjg5My00ZGMzLThjOTMtNDg1MGE4ZTNlMjYyIiwiZW1haWwiOiJsZW5kZXJfMjAxOTI1QHRlc3QuY29tIiwicm9sZSI6ImxlbmRlciIsImV4cCI6MTc2NjAwMjc2NX0.j7f2acd5c02wPjJekmD2V69zwrW7XdKFVG3i7sn0zD0",
+        "token_type": "bearer",
+        "user": {
+          "id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+          "email": "lender_201925@test.com",
+          "full_name": "Test Lender",
+          "role": "lender",
+          "organization": "Test Lending Corp",
+          "created_at": "2025-12-10T20:19:25.972880+00:00"
+        }
+      }
+    },
+    {
+      "test": "Register borrower",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiNGViZmM3MzktNTc0OS00ZWZlLTlmNDgtNzZiMWEzOThiNWQyIiwiZW1haWwiOiJib3Jyb3dlcl8yMDE5MjVAdGVzdC5jb20iLCJyb2xlIjoiYm9ycm93ZXIiLCJleHAiOjE3NjYwMDI3NjZ9.wCEaDJpaK1ugY3mx162kc_GZabP-ywMO07A_61wWeLM",
+        "token_type": "bearer",
+        "user": {
+          "id": "4ebfc739-5749-4efe-9f48-76b1a398b5d2",
+          "email": "borrower_201925@test.com",
+          "full_name": "Test Borrower",
+          "role": "borrower",
+          "organization": "Test Borrowing Inc",
+          "created_at": "2025-12-10T20:19:26.289432+00:00"
+        }
+      }
+    },
+    {
+      "test": "Register admin",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiZjA3YmQ5NzgtMDExYy00OTdiLTg5ZDUtZDFiNTA4YmE4MGJlIiwiZW1haWwiOiJhZG1pbl8yMDE5MjVAdGVzdC5jb20iLCJyb2xlIjoiYWRtaW4iLCJleHAiOjE3NjYwMDI3NjZ9.kjVYHygxUBWORW13MiiotrE5Rnnaw61fN4_eedNC_RI",
+        "token_type": "bearer",
+        "user": {
+          "id": "f07bd978-011c-497b-89d5-d1b508ba80be",
+          "email": "admin_201925@test.com",
+          "full_name": "Test Admin",
+          "role": "admin",
+          "organization": "RepoFlow Admin",
+          "created_at": "2025-12-10T20:19:26.550252+00:00"
+        }
+      }
+    },
+    {
+      "test": "User Login",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoiZjE0ZjI1MGEtZjg5My00ZGMzLThjOTMtNDg1MGE4ZTNlMjYyIiwiZW1haWwiOiJsZW5kZXJfMjAxOTI1QHRlc3QuY29tIiwicm9sZSI6ImxlbmRlciIsImV4cCI6MTc2NjAwMjc2Nn0.w53zn1jT1dhVwh4GSDjhwIdvDCGBmg1XGGqqMxUm538",
+        "token_type": "bearer",
+        "user": {
+          "id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+          "email": "lender_201925@test.com",
+          "full_name": "Test Lender",
+          "role": "lender",
+          "organization": "Test Lending Corp",
+          "created_at": "2025-12-10T20:19:25.972880+00:00"
+        }
+      }
+    },
+    {
+      "test": "Get Current User",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+        "email": "lender_201925@test.com",
+        "full_name": "Test Lender",
+        "role": "lender",
+        "organization": "Test Lending Corp",
+        "created_at": "2025-12-10T20:19:25.972880+00:00"
+      }
+    },
+    {
+      "test": "Create Collateral 1",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "id": "c2e2afb9-6be4-44eb-a95d-0ad7da1c8314",
+        "owner_id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+        "security_type": "equity",
+        "security_name": "Apple Inc. (AAPL)",
+        "quantity": 100.0,
+        "current_value": 15000.0,
+        "isin": "US0378331005",
+        "status": "available",
+        "created_at": "2025-12-10T20:19:26.905666+00:00"
+      }
+    },
+    {
+      "test": "Create Collateral 2",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "id": "545bfeb9-511e-4b35-a274-c32512e66148",
+        "owner_id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+        "security_type": "bond",
+        "security_name": "US Treasury 10Y",
+        "quantity": 50.0,
+        "current_value": 50000.0,
+        "isin": "US912828XG55",
+        "status": "available",
+        "created_at": "2025-12-10T20:19:26.954911+00:00"
+      }
+    },
+    {
+      "test": "Get Collateral List",
+      "success": true,
+      "details": "Success",
+      "response_data": [
+        {
+          "id": "c2e2afb9-6be4-44eb-a95d-0ad7da1c8314",
+          "owner_id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+          "security_type": "equity",
+          "security_name": "Apple Inc. (AAPL)",
+          "quantity": 100.0,
+          "current_value": 15000.0,
+          "isin": "US0378331005",
+          "status": "available",
+          "created_at": "2025-12-10T20:19:26.905666+00:00"
+        },
+        {
+          "id": "545bfeb9-511e-4b35-a274-c32512e66148",
+          "owner_id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+          "security_type": "bond",
+          "security_name": "US Treasury 10Y",
+          "quantity": 50.0,
+          "current_value": 50000.0,
+          "isin": "US912828XG55",
+          "status": "available",
+          "created_at": "2025-12-10T20:19:26.954911+00:00"
+        }
+      ]
+    },
+    {
+      "test": "Get Collateral by ID",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "id": "c2e2afb9-6be4-44eb-a95d-0ad7da1c8314",
+        "owner_id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+        "security_type": "equity",
+        "security_name": "Apple Inc. (AAPL)",
+        "quantity": 100.0,
+        "current_value": 15000.0,
+        "isin": "US0378331005",
+        "status": "available",
+        "created_at": "2025-12-10T20:19:26.905666+00:00"
+      }
+    },
+    {
+      "test": "Create Repo Transaction",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "id": "f6cbf8a2-e7cf-44b8-8d48-7d63f26f97b2",
+        "transaction_type": "repo",
+        "lender_id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+        "borrower_id": "4ebfc739-5749-4efe-9f48-76b1a398b5d2",
+        "principal_amount": 10000.0,
+        "collateral_id": "c2e2afb9-6be4-44eb-a95d-0ad7da1c8314",
+        "interest_rate": 2.5,
+        "fee_rate": 0.1,
+        "total_interest": 20.55,
+        "total_fees": 0.82,
+        "start_date": "2025-12-10T20:19:27.070816",
+        "end_date": "2026-01-09T20:19:27.070825",
+        "status": "active",
+        "terms": "Standard repo agreement terms",
+        "created_at": "2025-12-10T20:19:27.102931+00:00",
+        "updated_at": "2025-12-10T20:19:27.102938+00:00"
+      }
+    },
+    {
+      "test": "Create Securities Loan",
+      "success": false,
+      "details": "Expected 200, got 400: {'detail': 'Collateral is not available'}",
+      "response_data": {
+        "detail": "Collateral is not available"
+      }
+    },
+    {
+      "test": "Get Transactions List",
+      "success": true,
+      "details": "Success",
+      "response_data": [
+        {
+          "id": "f6cbf8a2-e7cf-44b8-8d48-7d63f26f97b2",
+          "transaction_type": "repo",
+          "lender_id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+          "borrower_id": "4ebfc739-5749-4efe-9f48-76b1a398b5d2",
+          "principal_amount": 10000.0,
+          "collateral_id": "c2e2afb9-6be4-44eb-a95d-0ad7da1c8314",
+          "interest_rate": 2.5,
+          "fee_rate": 0.1,
+          "total_interest": 20.55,
+          "total_fees": 0.82,
+          "start_date": "2025-12-10T20:19:27.070816",
+          "end_date": "2026-01-09T20:19:27.070825",
+          "status": "active",
+          "terms": "Standard repo agreement terms",
+          "created_at": "2025-12-10T20:19:27.102931+00:00",
+          "updated_at": "2025-12-10T20:19:27.102938+00:00"
+        }
+      ]
+    },
+    {
+      "test": "Get Transaction by ID",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "id": "f6cbf8a2-e7cf-44b8-8d48-7d63f26f97b2",
+        "transaction_type": "repo",
+        "lender_id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+        "borrower_id": "4ebfc739-5749-4efe-9f48-76b1a398b5d2",
+        "principal_amount": 10000.0,
+        "collateral_id": "c2e2afb9-6be4-44eb-a95d-0ad7da1c8314",
+        "interest_rate": 2.5,
+        "fee_rate": 0.1,
+        "total_interest": 20.55,
+        "total_fees": 0.82,
+        "start_date": "2025-12-10T20:19:27.070816",
+        "end_date": "2026-01-09T20:19:27.070825",
+        "status": "active",
+        "terms": "Standard repo agreement terms",
+        "created_at": "2025-12-10T20:19:27.102931+00:00",
+        "updated_at": "2025-12-10T20:19:27.102938+00:00"
+      }
+    },
+    {
+      "test": "Complete Transaction",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "message": "Transaction status updated",
+        "status": "completed"
+      }
+    },
+    {
+      "test": "Dashboard Stats",
+      "success": true,
+      "details": "Success",
+      "response_data": {
+        "total_transactions": 1,
+        "active_transactions": 0,
+        "completed_transactions": 1,
+        "total_volume": 10000.0,
+        "total_fees_earned": 0.82,
+        "total_interest_earned": 20.55
+      }
+    },
+    {
+      "test": "Admin Get Users",
+      "success": true,
+      "details": "Success",
+      "response_data": [
+        {
+          "id": "f14f250a-f893-4dc3-8c93-4850a8e3e262",
+          "email": "lender_201925@test.com",
+          "full_name": "Test Lender",
+          "role": "lender",
+          "organization": "Test Lending Corp",
+          "created_at": "2025-12-10T20:19:25.972880+00:00"
+        },
+        {
+          "id": "4ebfc739-5749-4efe-9f48-76b1a398b5d2",
+          "email": "borrower_201925@test.com",
+          "full_name": "Test Borrower",
+          "role": "borrower",
+          "organization": "Test Borrowing Inc",
+          "created_at": "2025-12-10T20:19:26.289432+00:00"
+        },
+        {
+          "id": "f07bd978-011c-497b-89d5-d1b508ba80be",
+          "email": "admin_201925@test.com",
+          "full_name": "Test Admin",
+          "role": "admin",
+          "organization": "RepoFlow Admin",
+          "created_at": "2025-12-10T20:19:26.550252+00:00"
+        }
+      ]
+    },
+    {
+      "test": "Role-based Access Control",
+      "success": true,
+      "details": "Non-admin should be denied access to users endpoint",
+      "response_data": null
+    }
+  ],
+  "timestamp": "2025-12-10T20:19:27.450999"
+}
