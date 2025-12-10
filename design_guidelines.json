@@ -1,0 +1,134 @@
+{
+  "identity": {
+    "name": "RepoFlow Institutional",
+    "persona": "The Black Box",
+    "vibe": "High-Frequency, Precision, Institutional Authority",
+    "principles": [
+      "Data Density over White Space (for Dashboards)",
+      "Legibility is King (Mono fonts for all numbers)",
+      "Dark Mode First (The 'Bloomberg' aesthetic)",
+      "Interaction Feedback (Every click feels physical)"
+    ]
+  },
+  "typography": {
+    "primary_font": "Manrope",
+    "secondary_font": "Inter",
+    "mono_font": "JetBrains Mono",
+    "usage": {
+      "headings": "Manrope, font-semibold, tracking-tight",
+      "body": "Inter, font-normal, leading-relaxed",
+      "data_tables": "JetBrains Mono, font-medium, tracking-normal",
+      "captions": "Inter, font-medium, uppercase, tracking-widest, text-xs"
+    }
+  },
+  "colors": {
+    "mode": "dark",
+    "palette": {
+      "background": "#09090b",
+      "surface": "#121214",
+      "surface_highlight": "#1c1c1f",
+      "border": "#27272a",
+      "primary": "#3b82f6",
+      "primary_foreground": "#ffffff",
+      "secondary": "#27272a",
+      "accent_success": "#10b981",
+      "accent_danger": "#f43f5e",
+      "accent_warning": "#f59e0b",
+      "text_primary": "#f4f4f5",
+      "text_secondary": "#a1a1aa",
+      "text_muted": "#52525b"
+    },
+    "gradients": {
+      "tracing_beam": "linear-gradient(90deg, transparent, #3b82f6, transparent)",
+      "glass_surface": "linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))"
+    }
+  },
+  "layout_strategy": {
+    "dashboard": {
+      "type": "Control Room Grid",
+      "grid_cols": "grid-cols-12",
+      "gap": "gap-4",
+      "padding": "p-4 md:p-6",
+      "rules": [
+        "Sidebar navigation fixed left (w-64)",
+        "Top bar for global search and user profile",
+        "Widgets must fill height (h-full)",
+        "Use 'col-span' logic to prioritize data hierarchy"
+      ]
+    },
+    "marketing": {
+      "type": "Tetris Grid",
+      "grid_cols": "grid-cols-12",
+      "gap": "gap-8",
+      "padding": "p-8 md:p-12",
+      "rules": [
+        "Asymmetrical layouts",
+        "Large typography for impact",
+        "Use negative space to guide eye"
+      ]
+    }
+  },
+  "components": {
+    "cards": {
+      "style": "Flat surface with 1px subtle border",
+      "classes": "bg-card border border-border/40 shadow-sm hover:border-primary/50 transition-colors duration-300",
+      "special_effect": "Tracing Beam on active/selected cards"
+    },
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_15px_rgba(59,130,246,0.4)]",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+      "ghost": "hover:bg-accent hover:text-accent-foreground",
+      "shape": "rounded-md (radius-sm)"
+    },
+    "inputs": {
+      "style": "Deep background, light border",
+      "classes": "bg-background border-input focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+    },
+    "tables": {
+      "style": "Dense, sticky header",
+      "classes": "w-full caption-bottom text-sm",
+      "header_classes": "h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      "row_classes": "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted"
+    }
+  },
+  "visual_enhancers": {
+    "glassmorphism": "backdrop-blur-xl bg-background/60 border-b border-white/5",
+    "noise_texture": "url('/noise.png') opacity-5 mix-blend-overlay",
+    "shadows": {
+      "glow": "0 0 20px -5px rgba(59, 130, 246, 0.3)",
+      "deep": "0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5)"
+    }
+  },
+  "image_urls": {
+    "login_background": {
+      "url": "https://images.unsplash.com/photo-1684610529682-553625a1ffed?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "alt": "Abstract data network sphere",
+      "usage": "Full screen background for login page with overlay"
+    },
+    "dashboard_empty_state": {
+      "url": "https://images.unsplash.com/photo-1647356191320-d7a1f80ca777?crop=entropy&cs=srgb&fm=jpg&q=85",
+      "alt": "Abstract tech waves",
+      "usage": "Subtle background for empty states or loading screens"
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. SETUP: Install 'lucide-react' for icons. Use 'recharts' for all charts.",
+    "2. THEME: Enforce DARK MODE by default. Add 'dark' class to html/body.",
+    "3. LAYOUT: Build a persistent 'DashboardLayout' component with Sidebar and Topbar.",
+    "4. DATA: Use 'JetBrains Mono' for ALL numerical data (prices, rates, volumes).",
+    "5. INTERACTION: Add 'hover:bg-muted/50' to all table rows and list items.",
+    "6. FORMS: Use Shadcn 'Form' components. Break long forms into steps or grouped sections.",
+    "7. FEEDBACK: Use 'sonner' for all success/error toasts.",
+    "8. ANIMATION: Use 'framer-motion' for page transitions (opacity/y-axis slide).",
+    "9. LOGOS: Do NOT use external images for logos. Use text or Lucide icons (e.g., <Building2 /> for banks).",
+    "10. CHARTS: Style Recharts to match the theme (dark tooltips, no grid lines, thin strokes)."
+  ],
+  "universal_guidelines": [
+    "Do not use gradients for backgrounds, use solid colors with subtle noise.",
+    "Avoid 'Inter' for headings. Use 'Manrope'.",
+    "Ensure all interactive elements have 'data-testid'.",
+    "Use 'gap-4' or 'gap-6' for dashboard grids, 'gap-8' for marketing sections.",
+    "Never use pure black (#000000). Use #09090b.",
+    "Buttons must have a subtle 'glow' shadow in primary state."
+  ]
+}
