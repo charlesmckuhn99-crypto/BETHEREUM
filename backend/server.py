@@ -148,6 +148,11 @@ def calculate_interest_and_fees(principal: float, interest_rate: float, fee_rate
     
     return round(total_interest, 2), round(total_fees, 2)
 
+# Health check endpoint
+@api_router.get("/")
+async def root():
+    return {"status": "healthy", "service": "RepoFlow API"}
+
 # Auth endpoints
 @api_router.post("/auth/register", response_model=TokenResponse)
 async def register(user_data: UserRegister):
