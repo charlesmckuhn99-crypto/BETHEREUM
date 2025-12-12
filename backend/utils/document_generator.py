@@ -335,6 +335,96 @@ class DocumentGenerator:
         return buffer.getvalue()
     
     @staticmethod
+    def generate_warehouse_receipt(transfer_data: dict) -> bytes:
+        """Generate Warehouse Receipt for Collateral Transfer"""
+        buffer = BytesIO()
+        doc = SimpleDocTemplate(buffer, pagesize=letter, topMargin=0.75*inch, bottomMargin=0.75*inch)
+        styles = getSampleStyleSheet()
+        story = []
+        
+        title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=16, alignment=1)
+        story.append(Paragraph('WAREHOUSE RECEIPT', title_style))
+        story.append(Paragraph('COLLATERAL TRANSFER & ASSIGNMENT ACKNOWLEDGMENT', styles['Normal']))
+        story.append(Spacer(1, 0.5*inch))
+        
+        # Receipt Details
+        receipt_data = [
+            ['Receipt Number:', transfer_data.get('receipt_id', 'N/A')],
+            ['Issue Date:', transfer_data.get('issue_date', datetime.now().strftime('%Y-%m-%d'))],
+            ['Transfer Date:', transfer_data.get('transfer_date', datetime.now().strftime('%Y-%m-%d'))],
+            ['', '']
+        ]
+        
+        receipt_table = Table(receipt_data, colWidths=[2*inch, 4*inch])
+        receipt_table.setStyle(TableStyle([
+            ('FONT', (0, 0), (-1, -1), 'Helvetica', 10),
+            ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 10),
+        ]))
+        story.append(receipt_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Parties
+        story.append(Paragraph('<b>PARTIES TO TRANSFER:</b>', styles['Heading2']))
+        story.append(Spacer(1, 0.1*inch))
+        
+        parties_data = [
+            ['Transferor (From):', transfer_data.get('from_party', 'N/A')],
+            ['Organization:', transfer_data.get('from_org', 'N/A')],
+            ['', ''],
+            ['Transferee (To):', transfer_data.get('to_party', 'N/A')],
+            ['Organization:', transfer_data.get('to_org', 'N/A')],
+            ['Entity Type:', transfer_data.get('to_entity_type', 'Individual/Institution/Treasury')]
+        ]
+        
+        parties_table = Table(parties_data, colWidths=[2*inch, 4*inch])
+        parties_table.setStyle(TableStyle([
+            ('FONT', (0, 0), (-1, -1), 'Helvetica', 10),
+            ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 10),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f0f0f0')),
+        ]))
+        story.append(parties_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Collateral Details
+        story.append(Paragraph('<b>COLLATERAL ASSETS TRANSFERRED:</b>', styles['Heading2']))
+        story.append(Spacer(1, 0.1*inch))
+        
+        collateral_data = [
+            ['Security Name:', transfer_data.get('security_name', 'N/A')],
+            ['Security Type:', transfer_data.get('security_type', 'N/A')],
+            ['Serial Number:', transfer_data.get('serial_number', 'N/A')],
+            ['Quantity:', str(transfer_data.get('quantity', 0))],
+            ['Unit Value:', f\"${transfer_data.get('unit_value', 0):,.2f}\"],
+            ['Total Collateral Value:', f\"${transfer_data.get('total_value', 0):,.2f}\"]
+        ]
+        
+        collateral_table = Table(collateral_data, colWidths=[2.5*inch, 3.5*inch])
+        collateral_table.setStyle(TableStyle([
+            ('FONT', (0, 0), (-1, -1), 'Helvetica', 10),
+            ('FONT', (0, 0), (0, -1), 'Helvetica-Bold', 10),
+            ('FONT', (1, -1), (1, -1), 'Helvetica-Bold', 12),
+            ('GRID', (0, 0), (-1, -1), 0.5, colors.grey),
+            ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f0f0f0')),
+            ('BACKGROUND', (0, -1), (-1, -1), colors.HexColor('#e8f5e9')),
+        ]))
+        story.append(collateral_table)
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Transfer Terms
+        story.append(Paragraph('<b>TRANSFER & ASSIGNMENT TERMS:</b>', styles['Heading2']))
+        story.append(Spacer(1, 0.1*inch))
+        
+        terms = [
+            \"<b>1. Transfer of Title:</b> The Transferor hereby transfers full legal and beneficial title of the above collateral assets to the Transferee.\",
+            \"<b>2. Assignment of Rights:</b> All rights, interests, and benefits in the collateral are hereby assigned to the Transferee.\",
+            \"<b>3. Deployment on Books:</b> The Transferee shall record this collateral on their books at the stated Total Collateral Value.\",
+            \"<b>4. Warehouse Acknowledgment:</b> This receipt acknowledges the physical or book-entry transfer of the collateral assets.\",
+            \"<b>5. Counterparty Obligations:</b> The Transferee accepts the collateral subject to all terms of the underlying transaction.\",
+            f\"<b>6. Purpose:</b> {transfer_data.get('purpose', 'Collateral for repo transaction or securities lending arrangement')}\",
+            \"<b>7. Governing Law:</b> This transfer is governed by applicable securities transfer regulations.\"\n        ]\n        \n        for term in terms:\n            story.append(Paragraph(term, styles['Normal']))\n            story.append(Spacer(1, 0.1*inch))\n        \n        story.append(Spacer(1, 0.3*inch))\n        \n        # Acknowledgment\n        story.append(Paragraph('<b>ACKNOWLEDGMENT OF RECEIPT:</b>', styles['Heading2']))\n        story.append(Spacer(1, 0.1*inch))\n        \n        ack_text = f\"\"\"\n        The undersigned Transferee hereby acknowledges receipt of the above-described collateral assets \n        with a total value of <b>${transfer_data.get('total_value', 0):,.2f}</b> and confirms that these assets \n        have been deployed on Transferee's books as of the Transfer Date above.\n        \"\"\"\n        story.append(Paragraph(ack_text, styles['Normal']))\n        story.append(Spacer(1, 0.3*inch))\n        \n        # Signatures\n        sig_data = [\n            ['TRANSFEROR', 'TRANSFEREE'],\n            ['', ''],\n            ['_' * 30, '_' * 30],\n            [transfer_data.get('from_party', 'Transferor'), transfer_data.get('to_party', 'Transferee')],\n            ['', ''],\n            ['Date: _________________', 'Date: _________________']\n        ]\n        \n        sig_table = Table(sig_data, colWidths=[3*inch, 3*inch])\n        sig_table.setStyle(TableStyle([\n            ('FONT', (0, 0), (-1, 0), 'Helvetica-Bold', 10),\n            ('FONT', (0, 1), (-1, -1), 'Helvetica', 10),\n            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),\n        ]))\n        story.append(sig_table)\n        \n        doc.build(story)\n        buffer.seek(0)\n        return buffer.getvalue()
+    
+    @staticmethod
     def generate_standby_lc(lc_data: dict) -> bytes:
         """Generate Standby Letter of Credit"""
         buffer = BytesIO()
