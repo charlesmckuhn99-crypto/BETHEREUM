@@ -76,5 +76,78 @@ export const api = {
       headers: getAuthHeader()
     });
     return response.data;
+  },
+
+  // Documents
+  generateDocument: async (transactionId, documentType) => {
+    const response = await axios.post(
+      `${API}/documents/generate`,
+      { transaction_id: transactionId, document_type: documentType },
+      { headers: getAuthHeader() }
+    );
+    return response.data;
+  },
+
+  getDocument: async (documentId) => {
+    const response = await axios.get(`${API}/documents/${documentId}`, {
+      headers: getAuthHeader()
+    });
+    return response.data;
+  },
+
+  downloadDocument: async (documentId) => {
+    const response = await axios.get(`${API}/documents/${documentId}/download`, {
+      headers: getAuthHeader(),
+      responseType: 'blob'
+    });
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `document_${documentId}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  },
+
+  signDocument: async (documentId, action, signature, comments) => {
+    const response = await axios.post(
+      `${API}/documents/${documentId}/sign`,
+      { document_id: documentId, action, signature, comments },
+      { headers: getAuthHeader() }
+    );
+    return response.data;
+  },
+
+  getTransactionDocuments: async (transactionId) => {
+    const response = await axios.get(`${API}/documents/transaction/${transactionId}`, {
+      headers: getAuthHeader()
+    });
+    return response.data;
+  },
+
+  // Payments
+  createCheckoutSession: async (transactionId, amount, currency, description) => {
+    const origin = window.location.origin;
+    const response = await axios.post(
+      `${API}/payments/checkout/session`,
+      { transaction_id: transactionId, amount, currency, description },
+      { headers: { ...getAuthHeader(), origin } }
+    );
+    return response.data;
+  },
+
+  getCheckoutStatus: async (sessionId) => {
+    const response = await axios.get(`${API}/payments/checkout/status/${sessionId}`, {
+      headers: getAuthHeader()
+    });
+    return response.data;
+  },
+
+  // Instrument types
+  getInstrumentTypes: async () => {
+    const response = await axios.get(`${API}/instrument-types`, {
+      headers: getAuthHeader()
+    });
+    return response.data;
   }
 };
