@@ -10,7 +10,8 @@ import {
   Menu,
   X,
   Building2,
-  FileText
+  FileText,
+  Send
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
