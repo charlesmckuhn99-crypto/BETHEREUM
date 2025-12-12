@@ -57,6 +57,7 @@ function App() {
                     <Route path="/documents" element={<Documents />} />
                     <Route path="/documents/:id" element={<DocumentDetail />} />
                     <Route path="/payment-success" element={<PaymentSuccess />} />
+                    <Route path="/admin/transfer" element={<AdminTransfer />} />
                   </Routes>
                 </DashboardLayout>
               </ProtectedRoute>
