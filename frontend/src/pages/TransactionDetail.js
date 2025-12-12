@@ -277,10 +277,10 @@ export default function TransactionDetail() {
                     ${collateral.current_value.toLocaleString()}
                   </div>
                 </div>
-                {collateral.isin && (
+                {collateral.serialNumber && (
                   <div>
-                    <div className="text-xs text-zinc-500 uppercase tracking-wider mb-1">ISIN</div>
-                    <div className="text-zinc-100 font-mono text-sm">{collateral.isin}</div>
+                    <div className="text-xs text-zinc-500 uppercase tracking-wider mb-1">Serial Number</div>
+                    <div className="text-zinc-100 font-mono text-sm">{collateral.serialNumber}</div>
                   </div>
                 )}
               </div>

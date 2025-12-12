@@ -17,7 +17,7 @@ export default function Collateral() {
     security_name: '',
     quantity: '',
     current_value: '',
-    isin: ''
+    serialNumber: ''
   });
   const [creating, setCreating] = useState(false);
 
@@ -55,7 +55,7 @@ export default function Collateral() {
         security_name: '',
         quantity: '',
         current_value: '',
-        isin: ''
+        serialNumber: ''
       });
       fetchCollateral();
     } catch (error) {
@@ -175,16 +175,16 @@ export default function Collateral() {
               </div>
 
               <div>
-                <Label htmlFor="isin" className="text-zinc-300">
-                  ISIN (Optional)
+                <Label htmlFor="serialNumber" className="text-zinc-300">
+                  Serial Number (Optional)
                 </Label>
                 <Input
-                  id="isin"
-                  value={formData.isin}
-                  onChange={(e) => setFormData({ ...formData, isin: e.target.value })}
+                  id="serialNumber"
+                  value={formData.serialNumber}
+                  onChange={(e) => setFormData({ ...formData, serialNumber: e.target.value })}
                   className="mt-1 bg-zinc-800 border-zinc-700 font-mono"
                   placeholder="US0378331005"
-                  data-testid="isin"
+                  data-testid="serialNumber"
                 />
               </div>
 
@@ -286,10 +286,10 @@ export default function Collateral() {
                     ${collateral.current_value.toLocaleString()}
                   </span>
                 </div>
-                {collateral.isin && (
+                {collateral.serialNumber && (
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-zinc-500">ISIN</span>
-                    <span className="font-mono text-xs text-zinc-400">{collateral.isin}</span>
+                    <span className="text-sm text-zinc-500">Serial Number</span>
+                    <span className="font-mono text-xs text-zinc-400">{collateral.serialNumber}</span>
                   </div>
                 )}
               </div>
