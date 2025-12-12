@@ -12,6 +12,7 @@ import Users from '@/pages/Users';
 import Documents from '@/pages/Documents';
 import DocumentDetail from '@/pages/DocumentDetail';
 import PaymentSuccess from '@/pages/PaymentSuccess';
+import AdminTransfer from '@/pages/AdminTransfer';
 import DashboardLayout from '@/components/DashboardLayout';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import '@/App.css';
