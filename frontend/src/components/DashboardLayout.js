@@ -9,7 +9,8 @@ import {
   LogOut,
   Menu,
   X,
-  Building2
+  Building2,
+  FileText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
