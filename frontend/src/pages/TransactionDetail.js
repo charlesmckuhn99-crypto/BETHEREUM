@@ -46,6 +46,21 @@ export default function TransactionDetail() {
     }
   };
 
+  const handlePayment = async () => {
+    try {
+      const totalAmount = transaction.principal_amount + transaction.total_interest + transaction.total_fees;
+      const { url } = await api.createCheckoutSession(
+        transaction.id,
+        totalAmount,
+        'usd',
+        `Payment for ${transaction.transaction_type} transaction`
+      );
+      window.location.href = url;
+    } catch (error) {
+      toast.error('Failed to initiate payment');
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-96">
