@@ -139,6 +139,7 @@ export default function Documents() {
                   <SelectContent className="bg-zinc-800 border-zinc-700">
                     <SelectItem value="gmra">GMRA (Repo Agreement)</SelectItem>
                     <SelectItem value="gmsla">GMSLA (Securities Lending)</SelectItem>
+                    <SelectItem value="warehouse_receipt">Warehouse Receipt</SelectItem>
                     <SelectItem value="guarantee">Guarantee</SelectItem>
                     <SelectItem value="bill_of_exchange">Bill of Exchange</SelectItem>
                     <SelectItem value="standby_lc">Standby Letter of Credit</SelectItem>
