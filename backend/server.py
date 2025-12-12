@@ -64,7 +64,7 @@ class CollateralCreate(BaseModel):
     security_name: str
     quantity: float
     current_value: float
-    isin: Optional[str] = None
+    serial_number: Optional[str] = None
 
 class CollateralResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -74,7 +74,7 @@ class CollateralResponse(BaseModel):
     security_name: str
     quantity: float
     current_value: float
-    isin: Optional[str] = None
+    serial_number: Optional[str] = None
     status: str
     created_at: str
 
@@ -235,7 +235,7 @@ async def create_collateral(collateral_data: CollateralCreate, current_user: dic
         "security_name": collateral_data.security_name,
         "quantity": collateral_data.quantity,
         "current_value": collateral_data.current_value,
-        "isin": collateral_data.isin,
+        "serial_number": collateral_data.serial_number,
         "status": "available",
         "created_at": datetime.now(timezone.utc).isoformat()
     }
