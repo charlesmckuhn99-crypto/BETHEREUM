@@ -28,6 +28,7 @@ export default function DashboardLayout({ children }) {
     { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/transactions', icon: ArrowLeftRight, label: 'Transactions' },
     { path: '/collateral', icon: Shield, label: 'Collateral' },
+    { path: '/documents', icon: FileText, label: 'Documents' },
   ];
 
   if (user?.role === 'admin') {
