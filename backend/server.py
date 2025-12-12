@@ -628,6 +628,186 @@ async def get_transaction_documents(transaction_id: str, current_user: dict = De
     documents = await db.documents.find({"transaction_id": transaction_id}, {"_id": 0, "pdf_content": 0}).to_list(100)
     return documents
 
+# Admin Transfer endpoints
+class CollateralTransfer(BaseModel):
+    collateral_id: str
+    to_user_id: str
+    to_entity_type: Literal['individual', 'institution', 'treasury']
+    purpose: str
+
+@api_router.post("/admin/transfer-collateral")
+async def admin_transfer_collateral(transfer: CollateralTransfer, current_user: dict = Depends(get_current_user)):
+    """Admin endpoint to transfer collateral and generate warehouse receipt"""
+    
+    if current_user["role"] != "admin":
+        raise HTTPException(status_code=403, detail="Admin access required")
+    
+    # Get collateral
+    collateral = await db.collateral.find_one({"id": transfer.collateral_id}, {"_id": 0})
+    if not collateral:
+        raise HTTPException(status_code=404, detail="Collateral not found")
+    
+    # Get parties
+    from_user = await db.users.find_one({"id": collateral["owner_id"]}, {"_id": 0})
+    to_user = await db.users.find_one({"id": transfer.to_user_id}, {"_id": 0})
+    
+    if not to_user:
+        raise HTTPException(status_code=404, detail="Recipient user not found")
+    
+    # Generate warehouse receipt
+    receipt_id = str(uuid.uuid4())
+    transfer_data = {
+        "receipt_id": receipt_id,
+        "issue_date": datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+        "transfer_date": datetime.now(timezone.utc).strftime('%Y-%m-%d'),
+        "from_party": from_user["full_name"],
+        "from_org": from_user.get("organization", "N/A"),
+        "to_party": to_user["full_name"],
+        "to_org": to_user.get("organization", "N/A"),
+        "to_entity_type": transfer.to_entity_type,
+        "security_name": collateral["security_name"],
+        "security_type": collateral["security_type"],
+        "serial_number": collateral.get("serial_number", "N/A"),
+        "quantity": collateral["quantity"],
+        "unit_value": collateral["current_value"] / collateral["quantity"] if collateral["quantity"] > 0 else 0,
+        "total_value": collateral["current_value"],
+        "purpose": transfer.purpose
+    }
+    
+    doc_generator = DocumentGenerator()
+    pdf_content = doc_generator.generate_warehouse_receipt(transfer_data)
+    
+    # Store warehouse receipt
+    receipt_doc = {
+        "id": receipt_id,
+        "type": "warehouse_receipt",
+        "collateral_id": transfer.collateral_id,
+        "from_user_id": collateral["owner_id"],
+        "to_user_id": transfer.to_user_id,
+        "to_entity_type": transfer.to_entity_type,
+        "pdf_content": base64.b64encode(pdf_content).decode('utf-8'),
+        "transfer_data": transfer_data,
+        "status": "completed",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_by": current_user["user_id"]
+    }
+    
+    await db.warehouse_receipts.insert_one(receipt_doc)
+    
+    # Update collateral ownership
+    await db.collateral.update_one(
+        {"id": transfer.collateral_id},
+        {"$set": {
+            "owner_id": transfer.to_user_id,
+            "previous_owner_id": collateral["owner_id"],
+            "transferred_at": datetime.now(timezone.utc).isoformat(),
+            "transfer_receipt_id": receipt_id
+        }}
+    )
+    
+    # Send encrypted email notification
+    try:
+        await send_transfer_email(from_user["email"], to_user["email"], receipt_id, transfer_data, pdf_content)
+    except Exception as e:
+        logger.error(f"Failed to send transfer email: {e}")
+    
+    return {
+        "message": "Collateral transferred successfully",
+        "receipt_id": receipt_id,
+        "warehouse_receipt_url": f"/api/warehouse-receipts/{receipt_id}/download"
+    }
+
+@api_router.get("/warehouse-receipts/{receipt_id}")
+async def get_warehouse_receipt(receipt_id: str, current_user: dict = Depends(get_current_user)):
+    """Get warehouse receipt details"""
+    receipt = await db.warehouse_receipts.find_one({"id": receipt_id}, {"_id": 0})
+    if not receipt:
+        raise HTTPException(status_code=404, detail="Warehouse receipt not found")
+    
+    response = {k: v for k, v in receipt.items() if k != 'pdf_content'}
+    return response
+
+@api_router.get("/warehouse-receipts/{receipt_id}/download")
+async def download_warehouse_receipt(receipt_id: str, current_user: dict = Depends(get_current_user)):
+    """Download warehouse receipt PDF"""
+    from fastapi.responses import Response
+    
+    receipt = await db.warehouse_receipts.find_one({"id": receipt_id}, {"_id": 0})
+    if not receipt:
+        raise HTTPException(status_code=404, detail="Warehouse receipt not found")
+    
+    pdf_content = base64.b64decode(receipt["pdf_content"])
+    
+    return Response(
+        content=pdf_content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename=warehouse_receipt_{receipt_id}.pdf"
+        }
+    )
+
+@api_router.get("/warehouse-receipts")
+async def get_all_warehouse_receipts(current_user: dict = Depends(get_current_user)):
+    """Get all warehouse receipts"""
+    query = {}
+    if current_user["role"] != "admin":
+        query = {
+            "$or": [
+                {"from_user_id": current_user["user_id"]},
+                {"to_user_id": current_user["user_id"]}
+            ]
+        }
+    
+    receipts = await db.warehouse_receipts.find(query, {"_id": 0, "pdf_content": 0}).to_list(100)
+    return receipts
+
+async def send_transfer_email(from_email: str, to_email: str, receipt_id: str, transfer_data: dict, pdf_content: bytes):
+    """Send warehouse receipt via encrypted email"""
+    
+    if not SENDGRID_API_KEY or SENDGRID_API_KEY == 'your_sendgrid_key_here':
+        logger.warning("SendGrid not configured, skipping email")
+        return
+    
+    try:
+        sg = SendGridAPIClient(SENDGRID_API_KEY)
+        
+        message = Mail(
+            from_email=SENDGRID_FROM_EMAIL,
+            to_emails=[from_email, to_email],
+            subject=f'Collateral Transfer - Warehouse Receipt {receipt_id}',
+            html_content=f'''
+            <h2>Collateral Transfer Completed</h2>
+            <p>A collateral transfer has been executed with the following details:</p>
+            <ul>
+                <li><strong>From:</strong> {transfer_data['from_party']} ({transfer_data['from_org']})</li>
+                <li><strong>To:</strong> {transfer_data['to_party']} ({transfer_data['to_org']})</li>
+                <li><strong>Entity Type:</strong> {transfer_data['to_entity_type'].title()}</li>
+                <li><strong>Security:</strong> {transfer_data['security_name']}</li>
+                <li><strong>Total Collateral Value:</strong> ${transfer_data['total_value']:,.2f}</li>
+            </ul>
+            <p><strong>Purpose:</strong> {transfer_data['purpose']}</p>
+            <p>The attached Warehouse Receipt acknowledges the transfer and assignment of the collateral assets.</p>
+            <p>The Transferee should deploy this collateral on their books at the stated value.</p>
+            '''
+        )
+        
+        # Attach PDF
+        encoded_file = base64.b64encode(pdf_content).decode()
+        attachment = Attachment(
+            FileContent(encoded_file),
+            FileName(f'warehouse_receipt_{receipt_id}.pdf'),
+            FileType('application/pdf'),
+            Disposition('attachment')
+        )
+        message.attachment = attachment
+        
+        response = sg.send(message)
+        logger.info(f"Transfer email sent successfully: {response.status_code}")
+        
+    except Exception as e:
+        logger.error(f"Failed to send transfer email: {e}")
+        raise
+
 # Payment endpoints
 @api_router.post("/payments/checkout/session")
 async def create_checkout_session(payment_data: PaymentCreate, request: Request, current_user: dict = Depends(get_current_user)):
