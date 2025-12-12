@@ -53,6 +53,9 @@ function App() {
                     <Route path="/transactions/:id" element={<TransactionDetail />} />
                     <Route path="/collateral" element={<Collateral />} />
                     <Route path="/users" element={<Users />} />
+                    <Route path="/documents" element={<Documents />} />
+                    <Route path="/documents/:id" element={<DocumentDetail />} />
+                    <Route path="/payment-success" element={<PaymentSuccess />} />
                   </Routes>
                 </DashboardLayout>
               </ProtectedRoute>
