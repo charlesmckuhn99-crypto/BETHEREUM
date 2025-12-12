@@ -305,28 +305,56 @@ export default function TransactionDetail() {
             }}
           >
             <h2 className="text-lg font-semibold mb-4" style={{ fontFamily: 'Manrope' }}>
-              Payment
+              {transaction.transaction_type === 'securities_loan' ? 'Loan Fee Payment' : 'Repurchase Payment'}
             </h2>
-            <div className="space-y-3 mb-4">
-              <div className="flex justify-between text-sm">
-                <span className="text-zinc-500">Principal:</span>
-                <span className="font-mono text-zinc-100">${transaction.principal_amount.toLocaleString()}</span>
+            
+            {transaction.transaction_type === 'securities_loan' ? (
+              // Securities Loan: Interest Only
+              <div className="space-y-3 mb-4">
+                <div className="text-sm text-zinc-400 mb-2">Securities Loan - Interest Payment Only</div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500">Collateral Value:</span>
+                  <span className="font-mono text-zinc-100">${transaction.principal_amount.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500">Loan Fee Rate:</span>
+                  <span className="font-mono text-zinc-100">{transaction.fee_rate}%</span>
+                </div>
+                <div className="border-t border-zinc-700 pt-2 flex justify-between">
+                  <span className="font-semibold text-zinc-300">Interest Due:</span>
+                  <span className="font-mono text-lg font-semibold text-emerald-500">
+                    ${transaction.total_interest.toLocaleString()}
+                  </span>
+                </div>
+                <div className="text-xs text-zinc-500 italic">
+                  Collateral acts as security - not included in payment
+                </div>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-zinc-500">Interest:</span>
-                <span className="font-mono text-zinc-100">${transaction.total_interest.toLocaleString()}</span>
+            ) : (
+              // Repo: Full Repurchase Price
+              <div className="space-y-3 mb-4">
+                <div className="text-sm text-zinc-400 mb-2">Repo Transaction - Full Repurchase Amount</div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500">Purchase Price:</span>
+                  <span className="font-mono text-zinc-100">${transaction.principal_amount.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500">Repo Interest:</span>
+                  <span className="font-mono text-zinc-100">${transaction.total_interest.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500">Fees:</span>
+                  <span className="font-mono text-zinc-100">${transaction.total_fees.toLocaleString()}</span>
+                </div>
+                <div className="border-t border-zinc-700 pt-2 flex justify-between">
+                  <span className="font-semibold text-zinc-300">Repurchase Price:</span>
+                  <span className="font-mono text-lg font-semibold text-emerald-500">
+                    ${(transaction.principal_amount + transaction.total_interest + transaction.total_fees).toLocaleString()}
+                  </span>
+                </div>
               </div>
-              <div className="flex justify-between text-sm">
-                <span className="text-zinc-500">Fees:</span>
-                <span className="font-mono text-zinc-100">${transaction.total_fees.toLocaleString()}</span>
-              </div>
-              <div className="border-t border-zinc-700 pt-2 flex justify-between">
-                <span className="font-semibold text-zinc-300">Total Due:</span>
-                <span className="font-mono text-lg font-semibold text-emerald-500">
-                  ${(transaction.principal_amount + transaction.total_interest + transaction.total_fees).toLocaleString()}
-                </span>
-              </div>
-            </div>
+            )}
+            
             <Button
               onClick={handlePayment}
               className="w-full bg-blue-500 hover:bg-blue-600 text-white"
@@ -334,7 +362,7 @@ export default function TransactionDetail() {
               data-testid="pay-now-btn"
             >
               <CreditCard size={18} className="mr-2" />
-              Pay Now with Stripe
+              {transaction.transaction_type === 'securities_loan' ? 'Pay Interest' : 'Pay Repurchase Price'}
             </Button>
           </div>
 
