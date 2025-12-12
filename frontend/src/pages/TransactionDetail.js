@@ -48,12 +48,21 @@ export default function TransactionDetail() {
 
   const handlePayment = async () => {
     try {
-      const totalAmount = transaction.principal_amount + transaction.total_interest + transaction.total_fees;
+      // For securities_loan: Pay interest only (loan fee)
+      // For repo: Pay full repurchase price (principal + interest + fees)
+      const paymentAmount = transaction.transaction_type === 'securities_loan' 
+        ? transaction.total_interest  // Interest only for securities loan
+        : transaction.principal_amount + transaction.total_interest + transaction.total_fees; // Full repurchase for repo
+      
+      const description = transaction.transaction_type === 'securities_loan'
+        ? `Securities Loan Interest Payment - ${transaction.id}`
+        : `Repo Repurchase Payment - ${transaction.id}`;
+      
       const { url } = await api.createCheckoutSession(
         transaction.id,
-        totalAmount,
+        paymentAmount,
         'usd',
-        `Payment for ${transaction.transaction_type} transaction`
+        description
       );
       window.location.href = url;
     } catch (error) {
