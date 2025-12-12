@@ -395,8 +395,8 @@ class DocumentGenerator:
             ['Security Type:', transfer_data.get('security_type', 'N/A')],
             ['Serial Number:', transfer_data.get('serial_number', 'N/A')],
             ['Quantity:', str(transfer_data.get('quantity', 0))],
-            ['Unit Value:', f\"${transfer_data.get('unit_value', 0):,.2f}\"],
-            ['Total Collateral Value:', f\"${transfer_data.get('total_value', 0):,.2f}\"]
+            ['Unit Value:', f"${transfer_data.get('unit_value', 0):,.2f}"],
+            ['Total Collateral Value:', f"${transfer_data.get('total_value', 0):,.2f}"]
         ]
         
         collateral_table = Table(collateral_data, colWidths=[2.5*inch, 3.5*inch])
