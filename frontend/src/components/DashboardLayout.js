@@ -34,6 +34,7 @@ export default function DashboardLayout({ children }) {
 
   if (user?.role === 'admin') {
     navItems.push({ path: '/users', icon: Users, label: 'Users' });
+    navItems.push({ path: '/admin/transfer', icon: Send, label: 'Transfer Collateral' });
   }
 
   return (
