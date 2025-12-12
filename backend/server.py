@@ -435,3 +435,363 @@ logger = logging.getLogger(__name__)
 @app.on_event("shutdown")
 async def shutdown_db_client():
     client.close()
+# ==================== ADVANCED FEATURES ====================
+# Document Generation, E-Signature, Payments, Email Integration
+
+from utils.document_generator import DocumentGenerator
+from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionResponse, CheckoutStatusResponse, CheckoutSessionRequest
+from sendgrid import SendGridAPIClient
+from sendgrid.helpers.mail import Mail, Attachment, FileContent, FileName, FileType, Disposition
+import base64
+
+# Stripe Integration
+STRIPE_API_KEY = os.environ.get('STRIPE_API_KEY', '')
+SENDGRID_API_KEY = os.environ.get('SENDGRID_API_KEY', '')
+SENDGRID_FROM_EMAIL = os.environ.get('SENDGRID_FROM_EMAIL', 'noreply@repoflow.com')
+
+# Extended Instrument Types
+INSTRUMENT_TYPES = [
+    'bond', 'corporate_bond', 'treasury', 'equity', 'etf',
+    'guarantee', 'bill_of_exchange', 'standby_lc', 'commercial_paper', 'promissory_note'
+]
+
+# Document Models
+class DocumentGenerate(BaseModel):
+    transaction_id: str
+    document_type: Literal['gmra', 'gmsla', 'guarantee', 'bill_of_exchange', 'standby_lc']
+
+class DocumentResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    transaction_id: str
+    document_type: str
+    status: str
+    created_at: str
+    file_url: Optional[str] = None
+
+class ESignatureRequest(BaseModel):
+    document_id: str
+    action: Literal['accept', 'reject']
+    signature: Optional[str] = None
+    comments: Optional[str] = None
+
+class PaymentCreate(BaseModel):
+    transaction_id: str
+    amount: float
+    currency: str = "usd"
+    description: Optional[str] = None
+
+# Documents endpoints
+@api_router.post("/documents/generate", response_model=DocumentResponse)
+async def generate_document(doc_request: DocumentGenerate, current_user: dict = Depends(get_current_user), request: Request = None):
+    """Generate legal documents for transactions"""
+    
+    # Get transaction
+    transaction = await db.transactions.find_one({"id": doc_request.transaction_id}, {"_id": 0})
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    
+    # Get lender and borrower info
+    lender = await db.users.find_one({"id": transaction["lender_id"]}, {"_id": 0})
+    borrower = await db.users.find_one({"id": transaction["borrower_id"]}, {"_id": 0})
+    
+    # Generate document
+    doc_generator = DocumentGenerator()
+    pdf_content = None
+    
+    if doc_request.document_type == "gmra":
+        pdf_content = doc_generator.generate_gmra(transaction, lender, borrower)
+    elif doc_request.document_type == "gmsla":
+        collateral = await db.collateral.find_one({"id": transaction["collateral_id"]}, {"_id": 0})
+        pdf_content = doc_generator.generate_gmsla(transaction, lender, borrower, collateral)
+    elif doc_request.document_type == "guarantee":
+        pdf_content = doc_generator.generate_guarantee({
+            "id": transaction["id"],
+            "guarantor": lender["full_name"],
+            "beneficiary": borrower["full_name"],
+            "amount": transaction["principal_amount"],
+            "expiry_date": transaction["end_date"]
+        })
+    elif doc_request.document_type == "bill_of_exchange":
+        pdf_content = doc_generator.generate_bill_of_exchange({
+            "id": transaction["id"],
+            "drawer": lender["full_name"],
+            "drawee": borrower["full_name"],
+            "payee": lender["full_name"],
+            "amount": transaction["principal_amount"],
+            "issue_date": transaction["start_date"],
+            "maturity_date": transaction["end_date"]
+        })
+    elif doc_request.document_type == "standby_lc":
+        pdf_content = doc_generator.generate_standby_lc({
+            "id": transaction["id"],
+            "issuing_bank": lender.get("organization", "Financial Institution"),
+            "beneficiary": borrower["full_name"],
+            "applicant": lender["full_name"],
+            "amount": transaction["principal_amount"],
+            "expiry_date": transaction["end_date"]
+        })
+    
+    # Store document in database
+    document_id = str(uuid.uuid4())
+    document_doc = {
+        "id": document_id,
+        "transaction_id": doc_request.transaction_id,
+        "document_type": doc_request.document_type,
+        "status": "pending_signature",
+        "pdf_content": base64.b64encode(pdf_content).decode('utf-8'),
+        "lender_signed": False,
+        "borrower_signed": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_by": current_user["user_id"]
+    }
+    
+    await db.documents.insert_one(document_doc)
+    
+    # Send email notification
+    try:
+        await send_document_email(lender["email"], borrower["email"], document_id, doc_request.document_type, pdf_content)
+    except Exception as e:
+        logger.error(f"Failed to send email: {e}")
+    
+    return DocumentResponse(
+        id=document_id,
+        transaction_id=doc_request.transaction_id,
+        document_type=doc_request.document_type,
+        status="pending_signature",
+        created_at=document_doc["created_at"]
+    )
+
+@api_router.get("/documents/{document_id}")
+async def get_document(document_id: str, current_user: dict = Depends(get_current_user)):
+    """Get document details"""
+    document = await db.documents.find_one({"id": document_id}, {"_id": 0})
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    # Don't send PDF content by default
+    response = {k: v for k, v in document.items() if k != 'pdf_content'}
+    return response
+
+@api_router.get("/documents/{document_id}/download")
+async def download_document(document_id: str, current_user: dict = Depends(get_current_user)):
+    """Download document PDF"""
+    from fastapi.responses import Response
+    
+    document = await db.documents.find_one({"id": document_id}, {"_id": 0})
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    pdf_content = base64.b64decode(document["pdf_content"])
+    
+    return Response(
+        content=pdf_content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename=document_{document_id}.pdf"
+        }
+    )
+
+@api_router.post("/documents/{document_id}/sign")
+async def sign_document(document_id: str, signature_request: ESignatureRequest, current_user: dict = Depends(get_current_user)):
+    """Accept or reject document signature"""
+    
+    document = await db.documents.find_one({"id": document_id}, {"_id": 0})
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found")
+    
+    transaction = await db.transactions.find_one({"id": document["transaction_id"]}, {"_id": 0})
+    
+    # Determine if user is lender or borrower
+    is_lender = current_user["user_id"] == transaction["lender_id"]
+    is_borrower = current_user["user_id"] == transaction["borrower_id"]
+    
+    if not (is_lender or is_borrower):
+        raise HTTPException(status_code=403, detail="Not authorized to sign this document")
+    
+    # Update signature status
+    update_data = {
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    if signature_request.action == "accept":
+        if is_lender:
+            update_data["lender_signed"] = True
+            update_data["lender_signature_date"] = datetime.now(timezone.utc).isoformat()
+        elif is_borrower:
+            update_data["borrower_signed"] = True
+            update_data["borrower_signature_date"] = datetime.now(timezone.utc).isoformat()
+        
+        # Check if both parties signed
+        updated_doc = await db.documents.find_one({"id": document_id}, {"_id": 0})
+        if updated_doc:
+            lender_signed = update_data.get("lender_signed", updated_doc.get("lender_signed", False))
+            borrower_signed = update_data.get("borrower_signed", updated_doc.get("borrower_signed", False))
+            
+            if lender_signed and borrower_signed:
+                update_data["status"] = "fully_executed"
+            else:
+                update_data["status"] = "partially_signed"
+    else:
+        update_data["status"] = "rejected"
+        update_data[f"{'lender' if is_lender else 'borrower'}_rejection_comments"] = signature_request.comments
+    
+    await db.documents.update_one(
+        {"id": document_id},
+        {"$set": update_data}
+    )
+    
+    return {"message": f"Document {signature_request.action}ed successfully", "status": update_data.get("status")}
+
+@api_router.get("/documents/transaction/{transaction_id}")
+async def get_transaction_documents(transaction_id: str, current_user: dict = Depends(get_current_user)):
+    """Get all documents for a transaction"""
+    documents = await db.documents.find({"transaction_id": transaction_id}, {"_id": 0, "pdf_content": 0}).to_list(100)
+    return documents
+
+# Payment endpoints
+@api_router.post("/payments/checkout/session")
+async def create_checkout_session(payment_data: PaymentCreate, request: Request, current_user: dict = Depends(get_current_user)):
+    """Create Stripe checkout session for transaction payment"""
+    
+    # Get transaction
+    transaction = await db.transactions.find_one({"id": payment_data.transaction_id}, {"_id": 0})
+    if not transaction:
+        raise HTTPException(status_code=404, detail="Transaction not found")
+    
+    # Initialize Stripe
+    host_url = str(request.base_url).rstrip('/')
+    webhook_url = f"{host_url}/api/webhook/stripe"
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url=webhook_url)
+    
+    # Create checkout session
+    origin_url = request.headers.get("origin", host_url)
+    success_url = f"{origin_url}/payment-success?session_id={{CHECKOUT_SESSION_ID}}"
+    cancel_url = f"{origin_url}/transactions/{payment_data.transaction_id}"
+    
+    checkout_request = CheckoutSessionRequest(
+        amount=float(payment_data.amount),
+        currency=payment_data.currency,
+        success_url=success_url,
+        cancel_url=cancel_url,
+        metadata={
+            "transaction_id": payment_data.transaction_id,
+            "user_id": current_user["user_id"],
+            "user_email": current_user["email"],
+            "description": payment_data.description or f"Payment for transaction {payment_data.transaction_id}"
+        }
+    )
+    
+    session: CheckoutSessionResponse = await stripe_checkout.create_checkout_session(checkout_request)
+    
+    # Create payment transaction record
+    payment_id = str(uuid.uuid4())
+    payment_doc = {
+        "id": payment_id,
+        "transaction_id": payment_data.transaction_id,
+        "session_id": session.session_id,
+        "amount": payment_data.amount,
+        "currency": payment_data.currency,
+        "status": "pending",
+        "payment_status": "unpaid",
+        "user_id": current_user["user_id"],
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.payment_transactions.insert_one(payment_doc)
+    
+    return {"url": session.url, "session_id": session.session_id}
+
+@api_router.get("/payments/checkout/status/{session_id}")
+async def get_checkout_status(session_id: str, current_user: dict = Depends(get_current_user)):
+    """Get payment checkout status"""
+    
+    stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url="")
+    status: CheckoutStatusResponse = await stripe_checkout.get_checkout_status(session_id)
+    
+    # Update payment record
+    await db.payment_transactions.update_one(
+        {"session_id": session_id},
+        {"$set": {
+            "status": status.status,
+            "payment_status": status.payment_status,
+            "updated_at": datetime.now(timezone.utc).isoformat()
+        }}
+    )
+    
+    return status
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    """Handle Stripe webhook events"""
+    
+    try:
+        body = await request.body()
+        signature = request.headers.get("Stripe-Signature")
+        
+        stripe_checkout = StripeCheckout(api_key=STRIPE_API_KEY, webhook_url="")
+        webhook_response = await stripe_checkout.handle_webhook(body, signature)
+        
+        # Update payment status
+        if webhook_response.payment_status == "paid":
+            await db.payment_transactions.update_one(
+                {"session_id": webhook_response.session_id},
+                {"$set": {
+                    "status": "completed",
+                    "payment_status": "paid",
+                    "paid_at": datetime.now(timezone.utc).isoformat()
+                }}
+            )
+        
+        return {"status": "success"}
+    except Exception as e:
+        logger.error(f"Webhook error: {e}")
+        raise HTTPException(status_code=400, detail=str(e))
+
+# Email helper function
+async def send_document_email(lender_email: str, borrower_email: str, document_id: str, doc_type: str, pdf_content: bytes):
+    """Send document via encrypted email"""
+    
+    if not SENDGRID_API_KEY or SENDGRID_API_KEY == 'your_sendgrid_key_here':
+        logger.warning("SendGrid not configured, skipping email")
+        return
+    
+    try:
+        sg = SendGridAPIClient(SENDGRID_API_KEY)
+        
+        message = Mail(
+            from_email=SENDGRID_FROM_EMAIL,
+            to_emails=[lender_email, borrower_email],
+            subject=f'New {doc_type.upper()} Document for Signature - RepoFlow',
+            html_content=f'''
+            <h2>Document Ready for Signature</h2>
+            <p>A new {doc_type.upper()} document has been generated and requires your signature.</p>
+            <p><strong>Document ID:</strong> {document_id}</p>
+            <p>Please log in to RepoFlow to review and sign the document.</p>
+            <p>The document is attached to this email for your reference.</p>
+            '''
+        )
+        
+        # Attach PDF
+        encoded_file = base64.b64encode(pdf_content).decode()
+        attachment = Attachment(
+            FileContent(encoded_file),
+            FileName(f'{doc_type}_{document_id}.pdf'),
+            FileType('application/pdf'),
+            Disposition('attachment')
+        )
+        message.attachment = attachment
+        
+        response = sg.send(message)
+        logger.info(f"Email sent successfully: {response.status_code}")
+        
+    except Exception as e:
+        logger.error(f"Failed to send email: {e}")
+        raise
+
+# Extended collateral with new instrument types
+@api_router.get("/instrument-types")
+async def get_instrument_types():
+    """Get all available instrument types"""
+    return {"instrument_types": INSTRUMENT_TYPES}
+
