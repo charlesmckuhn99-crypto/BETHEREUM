@@ -416,6 +416,9 @@ async def get_all_users(current_user: dict = Depends(get_current_user)):
     users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
     return [UserResponse(**u) for u in users]
 
+# Note: Advanced features endpoints are defined below (documents, payments, emails)
+# They need to be moved here before app.include_router
+
 app.include_router(api_router)
 
 app.add_middleware(
