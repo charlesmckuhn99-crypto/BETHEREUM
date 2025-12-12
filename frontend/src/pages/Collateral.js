@@ -119,6 +119,11 @@ export default function Collateral() {
                     <SelectItem value="treasury">Treasury</SelectItem>
                     <SelectItem value="corporate_bond">Corporate Bond</SelectItem>
                     <SelectItem value="etf">ETF</SelectItem>
+                    <SelectItem value="guarantee">Guarantee</SelectItem>
+                    <SelectItem value="bill_of_exchange">Bill of Exchange</SelectItem>
+                    <SelectItem value="standby_lc">Standby Letter of Credit</SelectItem>
+                    <SelectItem value="commercial_paper">Commercial Paper</SelectItem>
+                    <SelectItem value="promissory_note">Promissory Note</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
