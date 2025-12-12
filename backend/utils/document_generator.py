@@ -423,7 +423,47 @@ class DocumentGenerator:
             "<b>5. Counterparty Obligations:</b> The Transferee accepts the collateral subject to all terms of the underlying transaction.",
             f"<b>6. Purpose:</b> {transfer_data.get('purpose', 'Collateral for repo transaction or securities lending arrangement')}",
             "<b>7. Governing Law:</b> This transfer is governed by applicable securities transfer regulations."
-        ]\n        \n        for term in terms:\n            story.append(Paragraph(term, styles['Normal']))\n            story.append(Spacer(1, 0.1*inch))\n        \n        story.append(Spacer(1, 0.3*inch))\n        \n        # Acknowledgment\n        story.append(Paragraph('<b>ACKNOWLEDGMENT OF RECEIPT:</b>', styles['Heading2']))\n        story.append(Spacer(1, 0.1*inch))\n        \n        ack_text = f\"\"\"\n        The undersigned Transferee hereby acknowledges receipt of the above-described collateral assets \n        with a total value of <b>${transfer_data.get('total_value', 0):,.2f}</b> and confirms that these assets \n        have been deployed on Transferee's books as of the Transfer Date above.\n        \"\"\"\n        story.append(Paragraph(ack_text, styles['Normal']))\n        story.append(Spacer(1, 0.3*inch))\n        \n        # Signatures\n        sig_data = [\n            ['TRANSFEROR', 'TRANSFEREE'],\n            ['', ''],\n            ['_' * 30, '_' * 30],\n            [transfer_data.get('from_party', 'Transferor'), transfer_data.get('to_party', 'Transferee')],\n            ['', ''],\n            ['Date: _________________', 'Date: _________________']\n        ]\n        \n        sig_table = Table(sig_data, colWidths=[3*inch, 3*inch])\n        sig_table.setStyle(TableStyle([\n            ('FONT', (0, 0), (-1, 0), 'Helvetica-Bold', 10),\n            ('FONT', (0, 1), (-1, -1), 'Helvetica', 10),\n            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),\n        ]))\n        story.append(sig_table)\n        \n        doc.build(story)\n        buffer.seek(0)\n        return buffer.getvalue()
+        ]
+        
+        for term in terms:
+            story.append(Paragraph(term, styles['Normal']))
+            story.append(Spacer(1, 0.1*inch))
+        
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Acknowledgment
+        story.append(Paragraph('<b>ACKNOWLEDGMENT OF RECEIPT:</b>', styles['Heading2']))
+        story.append(Spacer(1, 0.1*inch))
+        
+        ack_text = f"""
+        The undersigned Transferee hereby acknowledges receipt of the above-described collateral assets 
+        with a total value of <b>${transfer_data.get('total_value', 0):,.2f}</b> and confirms that these assets 
+        have been deployed on Transferee's books as of the Transfer Date above.
+        """
+        story.append(Paragraph(ack_text, styles['Normal']))
+        story.append(Spacer(1, 0.3*inch))
+        
+        # Signatures
+        sig_data = [
+            ['TRANSFEROR', 'TRANSFEREE'],
+            ['', ''],
+            ['_' * 30, '_' * 30],
+            [transfer_data.get('from_party', 'Transferor'), transfer_data.get('to_party', 'Transferee')],
+            ['', ''],
+            ['Date: _________________', 'Date: _________________']
+        ]
+        
+        sig_table = Table(sig_data, colWidths=[3*inch, 3*inch])
+        sig_table.setStyle(TableStyle([
+            ('FONT', (0, 0), (-1, 0), 'Helvetica-Bold', 10),
+            ('FONT', (0, 1), (-1, -1), 'Helvetica', 10),
+            ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ]))
+        story.append(sig_table)
+        
+        doc.build(story)
+        buffer.seek(0)
+        return buffer.getvalue()
     
     @staticmethod
     def generate_standby_lc(lc_data: dict) -> bytes:
