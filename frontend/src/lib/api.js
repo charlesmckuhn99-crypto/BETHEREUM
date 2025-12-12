@@ -149,5 +149,48 @@ export const api = {
       headers: getAuthHeader()
     });
     return response.data;
+  },
+
+  // Admin Transfer & Warehouse Receipts
+  transferCollateral: async (collateralId, toUserId, entityType, purpose) => {
+    const response = await axios.post(
+      `${API}/admin/transfer-collateral`,
+      {
+        collateral_id: collateralId,
+        to_user_id: toUserId,
+        to_entity_type: entityType,
+        purpose
+      },
+      { headers: getAuthHeader() }
+    );
+    return response.data;
+  },
+
+  getWarehouseReceipts: async () => {
+    const response = await axios.get(`${API}/warehouse-receipts`, {
+      headers: getAuthHeader()
+    });
+    return response.data;
+  },
+
+  getWarehouseReceipt: async (receiptId) => {
+    const response = await axios.get(`${API}/warehouse-receipts/${receiptId}`, {
+      headers: getAuthHeader()
+    });
+    return response.data;
+  },
+
+  downloadWarehouseReceipt: async (receiptId) => {
+    const response = await axios.get(`${API}/warehouse-receipts/${receiptId}/download`, {
+      headers: getAuthHeader(),
+      responseType: 'blob'
+    });
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `warehouse_receipt_${receiptId}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   }
 };
