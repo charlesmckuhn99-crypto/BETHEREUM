@@ -955,6 +955,111 @@ async def get_instrument_types():
     """Get all available instrument types"""
     return {"instrument_types": INSTRUMENT_TYPES}
 
+# Trading Marketplace Models
+class TradeOrder(BaseModel):
+    collateral_id: str
+    order_type: Literal['buy', 'sell']
+    price: float
+    quantity: float
+    discount_rate: Optional[float] = None
+
+class TradeOrderResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str
+    collateral_id: str
+    seller_id: str
+    buyer_id: Optional[str] = None
+    order_type: str
+    price: float
+    quantity: float
+    discount_rate: Optional[float] = None
+    status: str
+    created_at: str
+
+class AccountBalance(BaseModel):
+    total_collateral_value: float
+    available_margin: float
+    utilized_margin: float
+    leverage_ratio: float
+    outstanding_obligations: float
+    net_position: float
+
+# Marketplace endpoints
+@api_router.post("/marketplace/orders", response_model=TradeOrderResponse)
+async def create_trade_order(order: TradeOrder, current_user: dict = Depends(get_current_user)):
+    """Create buy/sell order for collateral"""
+    collateral = await db.collateral.find_one({"id": order.collateral_id}, {"_id": 0})
+    if not collateral:
+        raise HTTPException(status_code=404, detail="Exempt security not found")
+    if order.order_type == "sell" and collateral["owner_id"] != current_user["user_id"]:
+        raise HTTPException(status_code=403, detail="You can only sell your own exempt securities")
+    order_id = str(uuid.uuid4())
+    order_doc = {
+        "id": order_id,
+        "collateral_id": order.collateral_id,
+        "seller_id": current_user["user_id"] if order.order_type == "sell" else None,
+        "buyer_id": current_user["user_id"] if order.order_type == "buy" else None,
+        "order_type": order.order_type,
+        "price": order.price,
+        "quantity": order.quantity,
+        "discount_rate": order.discount_rate,
+        "status": "open",
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+    await db.trade_orders.insert_one(order_doc)
+    return TradeOrderResponse(**order_doc)
+
+@api_router.get("/marketplace/orders")
+async def get_trade_orders(current_user: dict = Depends(get_current_user)):
+    """Get all marketplace orders"""
+    orders = await db.trade_orders.find({"status": "open"}, {"_id": 0}).to_list(100)
+    return orders
+
+@api_router.post("/marketplace/orders/{order_id}/execute")
+async def execute_trade(order_id: str, current_user: dict = Depends(get_current_user)):
+    """Execute a trade order"""
+    order = await db.trade_orders.find_one({"id": order_id}, {"_id": 0})
+    if not order or order["status"] != "open":
+        raise HTTPException(status_code=404, detail="Order not found or already executed")
+    collateral = await db.collateral.find_one({"id": order["collateral_id"]}, {"_id": 0})
+    if order["order_type"] == "sell":
+        new_owner = current_user["user_id"]
+        seller = order["seller_id"]
+    else:
+        new_owner = order["buyer_id"]
+        seller = current_user["user_id"]
+    await db.collateral.update_one(
+        {"id": order["collateral_id"]},
+        {"$set": {"owner_id": new_owner, "previous_owner_id": seller, "last_trade_price": order["price"], "last_trade_date": datetime.now(timezone.utc).isoformat()}}
+    )
+    await db.trade_orders.update_one({"id": order_id}, {"$set": {"status": "executed", "executed_at": datetime.now(timezone.utc).isoformat(), "executed_by": current_user["user_id"]}})
+    trade_id = str(uuid.uuid4())
+    trade_doc = {"id": trade_id, "order_id": order_id, "collateral_id": order["collateral_id"], "seller_id": seller, "buyer_id": new_owner, "price": order["price"], "quantity": order["quantity"], "discount_rate": order.get("discount_rate"), "executed_at": datetime.now(timezone.utc).isoformat()}
+    await db.trades.insert_one(trade_doc)
+    return {"message": "Trade executed successfully", "trade_id": trade_id}
+
+@api_router.get("/account/balance", response_model=AccountBalance)
+async def get_account_balance(current_user: dict = Depends(get_current_user)):
+    """Get member account balance and margin info"""
+    collaterals = await db.collateral.find({"owner_id": current_user["user_id"]}, {"_id": 0}).to_list(1000)
+    total_collateral_value = sum(c["current_value"] for c in collaterals)
+    transactions = await db.transactions.find({"$or": [{"lender_id": current_user["user_id"]}, {"borrower_id": current_user["user_id"]}], "status": "active"}, {"_id": 0}).to_list(1000)
+    outstanding_obligations = 0
+    for txn in transactions:
+        if txn["borrower_id"] == current_user["user_id"]:
+            outstanding_obligations += txn["principal_amount"] + txn["total_interest"] + txn["total_fees"]
+    utilized_margin = outstanding_obligations
+    available_margin = total_collateral_value - utilized_margin
+    leverage_ratio = (utilized_margin / total_collateral_value * 100) if total_collateral_value > 0 else 0
+    net_position = total_collateral_value - outstanding_obligations
+    return AccountBalance(total_collateral_value=round(total_collateral_value, 2), available_margin=round(available_margin, 2), utilized_margin=round(utilized_margin, 2), leverage_ratio=round(leverage_ratio, 2), outstanding_obligations=round(outstanding_obligations, 2), net_position=round(net_position, 2))
+
+@api_router.get("/account/trades")
+async def get_user_trades(current_user: dict = Depends(get_current_user)):
+    """Get user's trade history"""
+    trades = await db.trades.find({"$or": [{"seller_id": current_user["user_id"]}, {"buyer_id": current_user["user_id"]}]}, {"_id": 0}).to_list(100)
+    return trades
+
 app.include_router(api_router)
 
 app.add_middleware(
