@@ -45,6 +45,8 @@ export default function DashboardLayout({ children }) {
     navItems.push({ path: '/admin/transfer', icon: Send, label: 'Transfer' });
   }
   
+  navItems.push({ path: '/fees', icon: DollarSign, label: 'Fee Structure' });
+  navItems.push({ path: '/routing', icon: Globe, label: 'Bank Routing' });
   navItems.push({ path: '/legal-terms', icon: FileWarning, label: 'Legal Terms' });
 
   return (
