@@ -100,7 +100,7 @@ export default function Collateral() {
           <DialogContent className="bg-zinc-900 border-zinc-700 text-zinc-100">
             <DialogHeader>
               <DialogTitle className="text-xl" style={{ fontFamily: 'Manrope' }}>
-                Add New Collateral
+                Add New Exempt Security
               </DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4 mt-4">
