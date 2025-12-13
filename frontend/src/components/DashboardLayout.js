@@ -31,15 +31,19 @@ export default function DashboardLayout({ children }) {
 
   const navItems = [
     { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: '/account', icon: Wallet, label: 'Account' },
     { path: '/transactions', icon: ArrowLeftRight, label: 'Transactions' },
-    { path: '/collateral', icon: Shield, label: 'Collateral' },
+    { path: '/collateral', icon: Shield, label: 'Exempt Securities' },
+    { path: '/marketplace', icon: ShoppingCart, label: 'Trading' },
     { path: '/documents', icon: FileText, label: 'Documents' },
   ];
 
   if (user?.role === 'admin') {
     navItems.push({ path: '/users', icon: Users, label: 'Users' });
-    navItems.push({ path: '/admin/transfer', icon: Send, label: 'Transfer Collateral' });
+    navItems.push({ path: '/admin/transfer', icon: Send, label: 'Transfer' });
   }
+  
+  navItems.push({ path: '/legal-terms', icon: FileWarning, label: 'Legal Terms' });
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#09090b' }}>
