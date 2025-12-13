@@ -45,8 +45,11 @@ export default function DashboardLayout({ children }) {
     navItems.push({ path: '/admin/transfer', icon: Send, label: 'Transfer' });
   }
   
-  navItems.push({ path: '/fees', icon: DollarSign, label: 'Fee Structure' });
+  navItems.push({ path: '/membership', icon: DollarSign, label: 'Membership' });
+  navItems.push({ path: '/treasury', icon: Flag, label: 'Treasury Direct' });
   navItems.push({ path: '/routing', icon: Globe, label: 'Bank Routing' });
+  navItems.push({ path: '/email-verification', icon: Mail, label: 'Encrypted Email' });
+  navItems.push({ path: '/frb-circulars', icon: FileText, label: 'FRB Circulars' });
   navItems.push({ path: '/legal-terms', icon: FileWarning, label: 'Legal Terms' });
 
   return (
