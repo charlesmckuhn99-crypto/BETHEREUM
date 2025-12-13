@@ -82,9 +82,9 @@ export default function Collateral() {
             className="text-4xl font-semibold tracking-tight"
             style={{ fontFamily: 'Manrope', color: '#f4f4f5' }}
           >
-            Collateral Management
+            Exempt Securities Management
           </h1>
-          <p className="text-zinc-500 mt-1">Manage your securities portfolio for lending and repo transactions</p>
+          <p className="text-zinc-500 mt-1">Manage your exempt securities portfolio for private placement transactions</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
