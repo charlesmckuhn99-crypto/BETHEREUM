@@ -14,7 +14,9 @@ import {
   Send,
   ShoppingCart,
   Wallet,
-  FileWarning
+  FileWarning,
+  DollarSign,
+  Globe
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
