@@ -66,6 +66,8 @@ function App() {
                     <Route path="/legal-terms" element={<LegalTerms />} />
                     <Route path="/account" element={<AccountDashboard />} />
                     <Route path="/marketplace" element={<Marketplace />} />
+                    <Route path="/fees" element={<FeeStructure />} />
+                    <Route path="/routing" element={<BankRouting />} />
                   </Routes>
                 </DashboardLayout>
               </ProtectedRoute>
