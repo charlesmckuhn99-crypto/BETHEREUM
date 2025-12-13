@@ -72,6 +72,10 @@ function App() {
                     <Route path="/marketplace" element={<Marketplace />} />
                     <Route path="/fees" element={<FeeStructure />} />
                     <Route path="/routing" element={<BankRouting />} />
+                    <Route path="/membership" element={<Membership />} />
+                    <Route path="/treasury" element={<TreasuryDirect />} />
+                    <Route path="/frb-circulars" element={<FRBCirculars />} />
+                    <Route path="/email-verification" element={<EmailVerification />} />
                   </Routes>
                 </DashboardLayout>
               </ProtectedRoute>
