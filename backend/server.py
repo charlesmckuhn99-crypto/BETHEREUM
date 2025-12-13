@@ -955,7 +955,6 @@ async def get_instrument_types():
     """Get all available instrument types"""
     return {"instrument_types": INSTRUMENT_TYPES}
 
-
 app.include_router(api_router)
 
 app.add_middleware(
