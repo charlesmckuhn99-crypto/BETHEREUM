@@ -94,7 +94,7 @@ export default function Collateral() {
               data-testid="add-collateral-btn"
             >
               <Plus size={18} className="mr-2" />
-              Add Collateral
+              Add Exempt Security
             </Button>
           </DialogTrigger>
           <DialogContent className="bg-zinc-900 border-zinc-700 text-zinc-100">
