@@ -11,7 +11,10 @@ import {
   X,
   Building2,
   FileText,
-  Send
+  Send,
+  ShoppingCart,
+  Wallet,
+  FileWarning
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
