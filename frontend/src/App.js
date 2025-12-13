@@ -16,6 +16,8 @@ import AdminTransfer from '@/pages/AdminTransfer';
 import LegalTerms from '@/pages/LegalTerms';
 import AccountDashboard from '@/pages/AccountDashboard';
 import Marketplace from '@/pages/Marketplace';
+import FeeStructure from '@/pages/FeeStructure';
+import BankRouting from '@/pages/BankRouting';
 import DashboardLayout from '@/components/DashboardLayout';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import '@/App.css';
