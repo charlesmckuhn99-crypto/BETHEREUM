@@ -431,7 +431,8 @@ SENDGRID_FROM_EMAIL = os.environ.get('SENDGRID_FROM_EMAIL', 'noreply@repoflow.co
 # Extended Instrument Types
 INSTRUMENT_TYPES = [
     'bond', 'corporate_bond', 'treasury', 'equity', 'etf',
-    'guarantee', 'bill_of_exchange', 'standby_lc', 'commercial_paper', 'promissory_note'
+    'guarantee', 'bill_of_exchange', 'standby_lc', 'commercial_paper', 'promissory_note',
+    'private_placement_note', 'private_placement_memorandum'
 ]
 
 # Document Models
