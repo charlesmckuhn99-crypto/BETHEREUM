@@ -124,6 +124,8 @@ export default function Collateral() {
                     <SelectItem value="standby_lc">Standby Letter of Credit</SelectItem>
                     <SelectItem value="commercial_paper">Commercial Paper</SelectItem>
                     <SelectItem value="promissory_note">Promissory Note</SelectItem>
+                    <SelectItem value="private_placement_note">Private Placement Note</SelectItem>
+                    <SelectItem value="private_placement_memorandum">Private Placement Memorandum</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
