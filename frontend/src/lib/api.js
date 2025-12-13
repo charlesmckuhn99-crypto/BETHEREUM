@@ -192,5 +192,42 @@ export const api = {
     document.body.appendChild(link);
     link.click();
     link.remove();
+  },
+
+  // Marketplace Trading
+  createTradeOrder: async (orderData) => {
+    const response = await axios.post(`${API}/marketplace/orders`, orderData, {
+      headers: getAuthHeader()
+    });
+    return response.data;
+  },
+
+  getMarketplaceOrders: async () => {
+    const response = await axios.get(`${API}/marketplace/orders`, {
+      headers: getAuthHeader()
+    });
+    return response.data;
+  },
+
+  executeTrade: async (orderId) => {
+    const response = await axios.post(`${API}/marketplace/orders/${orderId}/execute`, {}, {
+      headers: getAuthHeader()
+    });
+    return response.data;
+  },
+
+  // Account Balance
+  getAccountBalance: async () => {
+    const response = await axios.get(`${API}/account/balance`, {
+      headers: getAuthHeader()
+    });
+    return response.data;
+  },
+
+  getUserTrades: async () => {
+    const response = await axios.get(`${API}/account/trades`, {
+      headers: getAuthHeader()
+    });
+    return response.data;
   }
 };
